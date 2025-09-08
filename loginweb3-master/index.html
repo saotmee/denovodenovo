@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.2.1/flowbite.min.js"></script>
+</head>
+<body class="relative h-screen">
+
+  <!-- Fundo preto semi-transparente -->
+  <div class="fixed top-0 left-0 w-full h-screen bg-black/70 z-10"></div>
+
+  <!-- Carousel -->
+  <div id="default-carousel" class="fixed top-0 left-0 w-full h-screen z-0" data-carousel="slide">
+    <div id="carousel-slides" class="bg-black/30 relative w-full h-full overflow-hidden"></div>
+  </div>
+
+  <!-- Header -->
+  <header class="bg-gray-800 shadow-md relative z-20">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+      <!-- Logo -->
+      <h1 class="text-3xl font-bold text-white tracking-wide">
+        <span class="text-blue-400">My</span>Films
+      </h1>
+      </div>
+    </div>
+  </header>
+
+  <!-- Login centralizado -->
+  <div class="absolute inset-0 flex items-center justify-center z-20">
+    <form id="login-form" class="w-full max-w-sm bg-gray-800 p-8 rounded shadow-md space-y-6">
+      
+      <!-- Nome de usuário -->
+      <div class="text-white">
+        <label for="nome">Nome de usuário</label>
+        <input type="text" id="nome" name="nomeusuario" class="bg-gray-200 p-2 border border-gray-300 text-black w-full rounded mt-1" required>
+        <p id="nome-error" class="text-red-500 text-sm mt-1 hidden">Por favor, insira seu nome de usuário.</p>
+      </div>
+
+      <!-- Senha -->
+      <div class= text-white>
+        <label for="senha">Senha</label>
+        <input type="password" id="senha" name="senha" class="bg-gray-200 p-2 border border-gray-300 text-black w-full rounded mt-1" required>
+        <p id="senha-error" class="text-red-500 text-sm mt-1 hidden">Por favor, insira sua senha.</p>
+      </div>
+
+      <!-- Botão Entrar -->
+      <button class="w-full p-2 bg-gray-700 border border-gray-800 hover:bg-blue-300 hover:border-blue-500 text-white rounded text-lg">
+        
+        Entrar
+      </button>
+    </form>
+  </div>
+
+  <script>
+    // Carousel
+    const carousel = document.getElementById('carousel-slides');
+
+    const imagens = [
+      'img/image1.png',
+      'img/image2.png',
+      'img/image3.png',
+      'img/image4.png',
+      'img/image5.png',
+      'img/image6.png',
+      'img/image7.png',
+      'img/image8.png',
+      'img/image9.png',
+      'img/image10.png',
+      'img/image11.png',
+      'img/image12.png',
+      'img/image13.png',
+      'img/image14.png',
+      'img/image15.png'
+    ];
+
+    imagens.forEach((src, index) => {
+      const slide = document.createElement('div');
+      slide.className = 'hidden duration-700 ease-in-out';
+      slide.setAttribute('data-carousel-item', '');
+
+      const img = document.createElement('img');
+      img.src = src;
+      img.alt = `Banner ${index + 1}`;
+      img.className = 'bg-black/30 w-full h-full object-cover';
+
+      slide.appendChild(img);
+      carousel.appendChild(slide);
+    });
+
+    // Validação do login
+    const form = document.getElementById('login-form');
+    const nome = document.getElementById('nome');
+    const senha = document.getElementById('senha');
+    const nomeError = document.getElementById('nome-error');
+    const senhaError = document.getElementById('senha-error');
+
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      let valid = true;
+
+      if (nome.value.trim() === '') {
+        nomeError.classList.remove('hidden');
+        valid = false;
+      } else {
+        nomeError.classList.add('hidden');
+      }
+
+      if (senha.value.trim() === '') {
+        senhaError.classList.remove('hidden');
+        valid = false;
+      } else {
+        senhaError.classList.add('hidden');
+      }
+
+      if (valid) {
+        alert('Login realizado com sucesso!');
+      }
+
+      if (valid) {
+  window.location.href = 'cadastro.html'; 
+}
+    });
+  </script>
+</body>
+</html>
+
+

@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MyFilms</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-white min-h-screen">
+
+  <!-- Header -->
+  <header class="bg-gray-800 shadow-md">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
+      <h1 class="text-3xl font-bold text-white tracking-wide">
+        <span class="text-blue-400">My</span>Films
+      </h1>
+      <div class="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+        <input type="text" id="searchName" placeholder="Buscar por nome..." class="px-3 py-2 rounded text-black w-full sm:w-auto">
+        <select id="filterGenre" class="px-3 py-2 rounded text-black w-full sm:w-auto">
+          <option value="">Todos os gêneros</option>
+          <option value="Ação">Ação</option>
+          <option value="Comédia">Comédia</option>
+          <option value="Drama">Drama</option>
+          <option value="Terror">Terror</option>
+          <option value="Ficção">Ficção</option>
+          <option value="Romance">Romance</option>
+        </select>
+        <button onclick="toggleForm()" class="px-4 py-2 bg-blue-500 hover:bg-blue-600 rounded text-white">Cadastrar Filme</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Lista de filmes -->
+  <main class="max-w-7xl mx-auto p-6">
+    <div id="movieList" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"></div>
+  </main>
+
+  <!-- Modal -->
+  <div id="modal" class="fixed inset-0 flex items-center justify-center bg-black/60 z-50 hidden">
+    <form 
+      id="form-filme" 
+      class="bg-gray-800 w-full max-w-md p-6 rounded shadow-2xl
+             opacity-0 scale-90 transform transition-all duration-300 ease-out relative"
+    >
+      <button type="button" class="absolute top-3 right-3 text-white text-2xl font-bold" onclick="toggleForm()">×</button>
+      <input type="hidden" id="editIndex" value="">
+
+      <div>
+        <label for="title" class="block mb-1">Título</label>
+        <input type="text" id="title" required class="w-full p-2 rounded text-black" />
+      </div>
+      <div>
+        <label for="description" class="block mb-1">Descrição</label>
+        <textarea id="description" rows="3" required class="w-full p-2 rounded text-black"></textarea>
+      </div>
+      <div>
+        <label for="director" class="block mb-1">Diretor</label>
+        <input type="text" id="director" required class="w-full p-2 rounded text-black" />
+      </div>
+      <div>
+        <label for="genre" class="block mb-1">Gênero</label>
+        <select id="genre" required class="w-full p-2 rounded text-black">
+          <option value="">Selecione o gênero</option>
+          <option value="Ação">Ação</option>
+          <option value="Comédia">Comédia</option>
+          <option value="Drama">Drama</option>
+          <option value="Terror">Terror</option>
+          <option value="Ficção">Ficção</option>
+          <option value="Romance">Romance</option>
+        </select>
+      </div>
+      <div>
+        <label for="releaseYear" class="block mb-1">Ano de Lançamento</label>
+        <input type="number" id="releaseYear" required class="w-full p-2 rounded text-black" />
+      </div>
+      <div>
+        <label for="duration" class="block mb-1">Duração (min)</label>
+        <input type="number" id="duration" required class="w-full p-2 rounded text-black" />
+      </div>
+      <div>
+        <label for="note" class="block mb-1">Nota</label>
+        <input type="number" step="0.1" min="0" max="10" id="note" required class="w-full p-2 rounded text-black" />
+      </div>
+      <div>
+        <label for="imageLink" class="block mb-1">Link da Imagem</label>
+        <input type="url" id="imageLink" placeholder="https://exemplo.com/imagem.jpg" class="w-full p-2 rounded text-black" />
+      </div>
+
+      <button type="submit" class="w-full p-2 mt-3 bg-blue-500 hover:bg-blue-600 text-white rounded">
+        Cadastrar
+      </button>
+    </form>
+  </div>
+
+  <script>
+    let movies = [];
+
+    function toggleForm() {
+      const modal = document.getElementById("modal");
+      const form = document.getElementById("form-filme");
+      if (modal.classList.contains("hidden")) {
+        modal.classList.remove("hidden");
+        setTimeout(() => {
+          form.classList.remove("opacity-0", "scale-90");
+          form.classList.add("opacity-100", "scale-100");
+        }, 10);
+      } else {
+        form.classList.remove("opacity-100", "scale-100");
+        form.classList.add("opacity-0", "scale-90");
+        setTimeout(() => {
+          modal.classList.add("hidden");
+          form.reset();
+          document.getElementById("editIndex").value = "";
+        }, 300);
+      }
+    }
+
+    function renderMovies() {
+      const list = document.getElementById("movieList");
+      list.innerHTML = "";
+      const search = document.getElementById("searchName").value.toLowerCase();
+      const genreFilter = document.getElementById("filterGenre").value;
+
+      movies.forEach((movie, index) => {
+        if (
+          (movie.title.toLowerCase().includes(search)) &&
+          (!genreFilter || movie.genre === genreFilter)
+        ) {
+          const card = document.createElement("div");
+          card.className = "bg-gray-800 p-4 rounded shadow hover:shadow-lg transition";
+
+          const img = document.createElement("img");
+          img.src = movie.imageLink || "https://via.placeholder.com/150x220.png?text=Sem+Imagem";
+          img.className = "w-full h-48 object-cover rounded mb-2";
+          card.appendChild(img);
+
+          card.innerHTML += `
+            <h2 class="font-bold text-lg">${movie.title}</h2>
+            <p class="text-sm mb-1">${movie.description}</p>
+            <p class="text-xs">Diretor: ${movie.director}</p>
+            <p class="text-xs">Gênero: ${movie.genre}</p>
+            <p class="text-xs">Ano: ${movie.releaseYear}</p>
+            <p class="text-xs">Duração: ${movie.duration} min</p>
+            <p class="text-xs">Nota: ${movie.note}</p>
+          `;
+
+          const btnEdit = document.createElement("button");
+          btnEdit.textContent = "Editar";
+          btnEdit.className = "mt-2 mr-2 p-1 bg-yellow-500 rounded text-black text-sm";
+          btnEdit.onclick = () => editMovie(index);
+          card.appendChild(btnEdit);
+
+          const btnDelete = document.createElement("button");
+          btnDelete.textContent = "Excluir";
+          btnDelete.className = "mt-2 p-1 bg-red-500 rounded text-black text-sm";
+          btnDelete.onclick = () => deleteMovie(index);
+          card.appendChild(btnDelete);
+
+          list.appendChild(card);
+        }
+      });
+    }
+
+    document.getElementById("form-filme").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const index = document.getElementById("editIndex").value;
+      const movie = {
+        title: document.getElementById("title").value,
+        description: document.getElementById("description").value,
+        director: document.getElementById("director").value,
+        genre: document.getElementById("genre").value,
+        releaseYear: document.getElementById("releaseYear").value,
+        duration: document.getElementById("duration").value,
+        note: document.getElementById("note").value,
+        imageLink: document.getElementById("imageLink").value
+      };
+      if (index) movies[index] = movie;
+      else movies.push(movie);
+      renderMovies();
+      toggleForm();
+    });
+
+    function editMovie(index) {
+      const movie = movies[index];
+      document.getElementById("editIndex").value = index;
+      document.getElementById("title").value = movie.title;
+      document.getElementById("description").value = movie.description;
+      document.getElementById("director").value = movie.director;
+      document.getElementById("genre").value = movie.genre;
+      document.getElementById("releaseYear").value = movie.releaseYear;
+      document.getElementById("duration").value = movie.duration;
+      document.getElementById("note").value = movie.note;
+      document.getElementById("imageLink").value = movie.imageLink;
+      toggleForm(); }
+    
+
+    function deleteMovie(index) {
+      if (confirm("Tem certeza que deseja excluir este filme?")) {
+        movies.splice(index, 1);
+        renderMovies();
+      }
+    }
+
+    document.getElementById("searchName").addEventListener("input", renderMovies);
+    document.getElementById("filterGenre").addEventListener("change", renderMovies);
+
+    // Inicializa a lista
+    renderMovies();
+  </script>
+</body>
+</html>
